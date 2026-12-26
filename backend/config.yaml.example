@@ -1,0 +1,24 @@
+# 合同审核助手（法度）配置样例
+# 复制为 config.yaml 并填入真实 key 后生效（config.yaml 不入库）
+# 注意：本平台必须接入大模型才能运行 —— llm.api_key 留空（或仍是占位符）时
+#       服务可以启动、可以浏览，但创建运行审核任务会被拒绝。
+
+# --- LLM 连接配置（必填） ---
+llm:
+  provider: deepseek            # deepseek / qwen / zhipu / openai
+  base_url: https://api.deepseek.com
+  model: deepseek-chat
+  api_key: sk-xxxxxxxxxxxxxxxxxxxx   # 必填：换成你的真实 API Key（占位符视为未配置）
+
+# --- 生成参数 ---
+generation:
+  temperature: 0.3              # 法律场景低温度，输出更稳定
+  top_p: 0.9
+  max_tokens: 32000             # 单次输出上限；法律报告篇幅大，DeepSeek 输出最大 64K
+  timeout: 120                  # 单次请求硬超时（秒），超时/限流自动重试一次
+
+# --- Tavily Search API（web_search 工具后端，选填）---
+tavily:
+  api_key: tvly-xxxxxxxxxxxxxxxx     # 留空 = 关闭联网检索；亦可用环境变量 TAVILY_API_KEY
+  max_results: 5                     # 单次检索最大结果数（1-20）
+  include_answer: false              # 是否附带 Tavily AI 摘要答案

@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>合同审核助手</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ── 顶栏 ── -->
+<header class="topbar">
+  <div class="brand" onclick="location.hash='#/'">
+    <span class="brand-emblem">⚖</span>
+    <div>
+      <h1>合同审核助手</h1>
+      <div class="brand-sub">法度 · 合同审核智能体 v3.1</div>
+    </div>
+  </div>
+  <nav class="nav">
+    <a href="#/" class="nav-link" data-nav="workbench">工作台</a>
+    <a href="#/experts" class="nav-link" data-nav="experts">专家团队</a>
+    <a href="#/knowledge" class="nav-link" data-nav="knowledge">知识库</a>
+  </nav>
+  <div class="topbar-actions">
+    <span id="mode-badge" class="mode-badge" title="大模型接入状态">…</span>
+    <span id="ws-dot" class="ws-dot off" title="实时连接">●</span>
+    <button class="btn small" onclick="openSettings()">⚙ 设置</button>
+  </div>
+</header>
+
+<main>
+  <!-- ── 工作台 ── -->
+  <section id="view-workbench" class="view">
+    <div class="wb-hero">
+      <div class="wb-hero-text">
+        <h2>发起一项合同审核任务</h2>
+        <p>上传合同文本并说明我方立场与关注点，四位专家并行审查，产出条款风险、法律依据与修改建议。</p>
+      </div>
+      <button class="btn gold big" onclick="openWizard()">＋ 新建审核</button>
+    </div>
+
+    <div class="panel roadmap">
+      <div class="panel-title">功能进度</div>
+      <table class="rm-table">
+        <thead>
+          <tr><th style="width:120px">功能模块</th><th>说明</th><th style="width:170px">状态</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>合同审核</td>
+            <td>上传合同 + 说明我方立场，四专家并行审查，输出条款风险与修改建议</td>
+            <td><span class="rm-on">已上线</span></td>
+          </tr>
+          <tr>
+            <td>上会议题审核</td>
+            <td>上会议题 / 重大决策的合法性、可行性与风险评估</td>
+            <td><span class="rm-off">待开发 · 敬请期待</span></td>
+          </tr>
+          <tr>
+            <td>制度审核</td>
+            <td>规章制度的上位法符合性、程序与责任条款审查</td>
+            <td><span class="rm-off">待开发 · 敬请期待</span></td>
+          </tr>
+          <tr>
+            <td>诉讼应对</td>
+            <td>争议焦点梳理、证据评估、应诉策略与结果预测</td>
+            <td><span class="rm-off">待开发 · 敬请期待</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="toolbar">
+      <div class="filters" id="status-filters"></div>
+      <input id="task-search" class="search" placeholder="搜索任务标题 / 编号…">
+    </div>
+    <div id="task-grid" class="task-grid"></div>
+    <div id="task-empty" class="empty hidden">暂无任务，点击右上角「新建审核」开始。</div>
+  </section>
+
+  <!-- ── 任务详情 ── -->
+  <section id="view-task" class="view hidden">
+    <button class="btn small back" onclick="location.hash='#/'">← 返回工作台</button>
+    <div id="task-head" class="task-head"></div>
+    <div class="task-cols">
+      <div class="task-main">
+        <div class="panel">
+          <div class="panel-title">办案进程</div>
+          <div id="task-timeline" class="timeline"></div>
+        </div>
+        <div class="panel">
+          <div class="tabs" id="report-tabs"></div>
+          <div id="react-live" class="react-live hidden"></div>
+          <div id="report-body" class="md-body"></div>
+        </div>
+      </div>
+      <aside class="task-side">
+        <div class="panel">
+          <div class="panel-title">任务信息</div>
+          <div id="task-info"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-title">材料清单</div>
+          <div id="dropzone" class="dropzone">拖拽文件到此处，或 <label class="link">选择文件<input type="file" id="file-input" multiple hidden accept=".docx,.txt,.md,.csv,.json,.log"></label>
+            <div class="dz-hint">支持 Word（.docx）与纯文本（.txt/.md/.csv/.json/.log）；PDF、扫描件与老版 .doc 暂不支持，请先转成 Word 或文本</div></div>
+          <div id="file-list"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-title">报告追问</div>
+          <div id="chat-box" class="chat-box"></div>
+          <div class="chat-input">
+            <input id="chat-in" placeholder="就报告内容追问总管…">
+            <button class="btn small primary" id="chat-send">问</button>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-title">质量反馈</div>
+          <textarea id="feedback-in" rows="3" placeholder="对报告不满意？写明驳回意见，专家团将带意见重审…"></textarea>
+          <button class="btn small danger" id="btn-rerun" style="margin-top:8px">驳回重跑</button>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ── 专家团队 ── -->
+  <section id="view-experts" class="view hidden">
+    <h2 class="page-title">专家团队</h2>
+    <p class="page-sub">总管负责排班、综合集成与追问答疑；四位专家按介入度并行审查合同。</p>
+    <div id="expert-cards" class="expert-grid"></div>
+    <div class="panel weight-legend" id="weight-legend"></div>
+  </section>
+
+  <!-- ── 知识库 ── -->
+  <section id="view-knowledge" class="view hidden">
+    <h2 class="page-title">知识库</h2>
+    <p class="page-sub">每次审核完成后机器自动提炼知识候选，经你确认后进入正式库，供后续任务检索复用。</p>
+    <div class="toolbar">
+      <div class="filters" id="k-filters"></div>
+      <button class="btn small gold" style="margin-left:auto" onclick="openKAdd()">＋ 手动入库</button>
+    </div>
+    <div id="k-list"></div>
+  </section>
+</main>
+
+<!-- ── 新建审核向导（场景页保留：仅合同审核可选，其余标待开发） ── -->
+<div id="wizard-mask" class="mask hidden">
+  <div class="modal wizard">
+    <div class="modal-head">
+      <span class="wiz-steps" id="wiz-steps"></span>
+      <button class="modal-x" onclick="closeWizard()">✕</button>
+    </div>
+    <div id="wiz-llm-hint" class="wiz-hint hidden">⚠ 尚未接入大模型，可以继续填写向导，但点击「创建并启动」时需先在设置中填写 API Key。<a href="javascript:openSettings()">去设置</a></div>
+    <div class="wiz-panel" id="wiz-1">
+      <div class="wiz-title">① 选择业务场景</div>
+      <div id="scenario-grid" class="scenario-grid"></div>
+    </div>
+    <div class="wiz-panel hidden" id="wiz-2">
+      <div class="wiz-title">② 任务说明与合同材料</div>
+      <input id="wiz-title" placeholder="任务标题（必填，如：XX采购合同付款条款审核）">
+      <textarea id="wiz-desc" rows="6" placeholder="说明我方立场（甲方/乙方）、合同背景与想重点审查的条款（材料未上传的部分将被标注为假设）…"></textarea>
+      <div id="wiz-drop" class="dropzone">拖拽合同材料到此处，或 <label class="link">选择文件<input type="file" id="wiz-file" multiple hidden accept=".docx,.txt,.md,.csv,.json,.log"></label>
+        <div class="dz-hint">支持 Word（.docx）与纯文本（.txt/.md/.csv/.json/.log）；PDF、扫描件与老版 .doc 暂不支持，请先转成 Word 或文本</div></div>
+      <div id="wiz-files" class="wiz-files"></div>
+    </div>
+    <div class="wiz-panel hidden" id="wiz-3">
+      <div class="wiz-title">③ 确认并开始</div>
+      <div id="wiz-summary" class="md-body"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" id="wiz-prev">上一步</button>
+      <div style="flex:1"></div>
+      <button class="btn primary" id="wiz-next">下一步</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── 手动入库 ── -->
+<div id="kadd-mask" class="mask hidden">
+  <div class="modal">
+    <div class="modal-head"><span class="wiz-title">手动知识入库（直接生效）</span><button class="modal-x" onclick="closeKAdd()">✕</button></div>
+    <select id="k-kind"></select>
+    <input id="k-title" placeholder="标题">
+    <textarea id="k-content" rows="5" placeholder="知识内容（审查偏好 / 风险条款口径 / 审核清单…）"></textarea>
+    <div class="modal-foot">
+      <div style="flex:1"></div>
+      <button class="btn primary" onclick="submitKnowledge()">入库</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── 设置 ── -->
+<div id="settings-mask" class="mask hidden">
+  <div class="modal">
+    <div class="modal-head"><span class="wiz-title">设置</span><button class="modal-x" onclick="closeSettings()">✕</button></div>
+    <div class="setting-note" id="set-mode" style="margin-bottom:12px"></div>
+    <input id="set-key" type="password" placeholder="API Key（必填，未接入大模型无法运行）" autocomplete="off">
+    <div class="setting-grid">
+      <input id="set-model" placeholder="model（如 deepseek-chat）">
+      <input id="set-base" placeholder="base_url（如 https://api.deepseek.com）">
+    </div>
+    <input id="set-tavily" type="password" placeholder="Tavily API Key（tvly-…，联网检索 web_search 工具，选填）" autocomplete="off">
+    <div class="setting-note" id="set-tavily-state"></div>
+    <div class="setting-note" id="set-note">API Key 为运行必需项：保存后立即生效，模型调用按量计费。留空字段保持不变。</div>
+    <div class="modal-foot">
+      <div style="flex:1"></div>
+      <button class="btn primary" onclick="saveSettings()">保存并重载配置</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
