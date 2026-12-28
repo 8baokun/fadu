@@ -22,7 +22,8 @@
 pip install -r backend/requirements.txt
 
 # 2. 启动 Web 服务
-cd backend && python main.py
+cd backend 
+python main.py
 ```
 
 浏览器打开 <http://127.0.0.1:8642>。
@@ -37,7 +38,7 @@ cd backend && python main.py
 
 ## 使用流程
 
-1. **工作台**：顶部是功能进度表（合同审核已上线，其余三项待开发）；「发起一项合同审核任务」进入三步向导 —— 选场景（仅合同审核可选）→ 填标题/任务说明、上传或选择合同材料 → 确认创建。
+1. **工作台**：顶部是功能进度表（合同审核已上线，其余三项待开发）；「发起一项合同审核任务」进入三步向导 —— 选场景（仅合同审核可选）→ 填标题与任务说明（**均为必填**，前端拦截空值）、上传或选择合同材料（**选填**，未上传时报告中相关结论会标注为假设并提示人工核实）→ 确认创建。注：必填校验仅在前端实现，直接调用 `POST /api/tasks` 时后端只强制标题非空。
 2. **任务详情**：左侧办案进程时间线（排班 → 专家审查 → 综合集成 → 完成）与实时事件；中间是综合审核意见与专家分报告（可展开查看每步 ReAct 轨迹：Thought / Action / Observation）；右侧为任务信息、材料清单、报告追问、质量反馈。
 3. **驳回重跑**：填写驳回意见后重跑，意见会注入专家提示词重新排班审查；**追问**：基于已生成的报告继续提问，可继续调用感知工具，对话记入该任务的会话记忆。
 4. **专家团队**：查看四位专家的职责卡、方法论、交付物与工具授权。
@@ -170,7 +171,7 @@ draft → planning → executing → synthesizing → ready → archived
 │   ├── main.py                 # FastAPI 入口：25 REST + 1 WS、访问守卫、事件广播、静态托管
 │   ├── db.py                   # SQLite 数据层（6 表）、文件解析、CRUD
 │   ├── config.yaml.example     # 配置样例（config.yaml 需自行复制填写，不入库）
-│   ├── requirements.txt        # fastapi>=0.115.0, uvicorn[standard]>=0.32.0, pydantic>=2.10.0, jinja2>=3.1.0
+│   ├── requirements.txt        # fastapi>=0.115.0, uvicorn[standard]>=0.32.0, pydantic>=2.10.0, jinja2>=3.1.0, python-multipart>=0.0.9（文件上传表单必需）
 │   ├── agent/
 │   │   ├── config.py           # 配置加载（env > yaml > 默认）与 llm_ready 判定
 │   │   ├── llm.py              # OpenAI 兼容客户端（urllib），未接入时拒绝调用
